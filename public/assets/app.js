@@ -217,8 +217,7 @@
   }
   function openField(f, q) {
     var target = "#/f/" + f.id + "/1" + (q ? "?q=" + encodeURIComponent(q) : "");
-    if (identityOK(identity())) return go(target);
-    askIdentity(function () { go(target); });
+    go(target); // 이름 등 학생 정보 없이도 바로 결과를 보여 줍니다
   }
 
   /* ───── 3년 미리 살기 (게임) ───── */
@@ -398,12 +397,7 @@
   }
   function viewResult(f, g, q) {
     setNav("");
-    var id = identity();
-    if (!identityOK(id)) {
-      main.innerHTML = '<div class="wrap page-head"><h1>' + esc(f.name) + "</h1><p>학생 정보를 입력하면 결과가 열립니다.</p></div>";
-      askIdentity(function () { route(); }, function () { go("#/"); });
-      return;
-    }
+    var id = identity() || {};
     var grp = GROUP[f.group];
     var r = q ? rank(q) : [];
     var second = r.length > 1 && r[0].f.id === f.id && r[1].s >= r[0].s * 0.55 ? r[1].f : null;
@@ -412,7 +406,7 @@
       '<div class="crumbs"><a href="#/fields">분야 둘러보기</a><span aria-hidden="true">/</span><i style="background:' + grp.color + '"></i>' + esc(grp.name) + "</div>" +
       '<h1><span class="e" aria-hidden="true">' + f.emoji + "</span>" + esc(f.name) + "</h1>" +
       '<p class="tl">' + esc(f.tagline) + "</p>" +
-      '<p class="who">' + esc(id.name) + " 학생 (" + esc(id.school) + ")" + (q ? ", 입력한 꿈: " + esc(q) : "") + "</p>" +
+      (id.name || q ? '<p class="who">' + (id.name ? esc(id.name) + " 학생" + (id.school ? " (" + esc(id.school) + ")" : "") : "") + (q ? (id.name ? ", " : "") + "입력한 꿈: " + esc(q) : "") + "</p>" : "") +
       (second ? '<p class="maybe">혹시 <a href="#/f/' + second.id + "/1?q=" + encodeURIComponent(q) + '">' + second.emoji + " " + esc(second.name) + "</a> 쪽인가요?</p>" : "") +
       '<div class="r-actions"><button class="btn btn-sprout btn-small" id="saveBtn">결과 저장</button><button class="btn btn-ghost btn-small" id="printBtn">인쇄 · PDF</button><button class="btn btn-ghost btn-small" id="dlBtn">텍스트로 내려받기</button></div>' +
       "</div></section>" +
